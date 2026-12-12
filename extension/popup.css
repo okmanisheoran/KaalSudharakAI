@@ -1,0 +1,215 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  margin: 0;
+  color: #e8e9eb;
+  background:
+    radial-gradient(ellipse at 15% 0, rgba(102, 216, 209, 0.1), transparent 40%),
+    #0d1013;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.popup {
+  padding: 17px;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 1px 1px 15px;
+  border-bottom: 1px solid #252c32;
+}
+
+.popup-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(215, 173, 97, 0.4);
+  border-radius: 9px;
+  color: #f0c875;
+  background: rgba(215, 173, 97, 0.08);
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.popup-header > div {
+  display: grid;
+  gap: 3px;
+}
+
+.popup-header strong {
+  font-size: 13px;
+  letter-spacing: -0.2px;
+}
+
+.popup-header > div > span,
+.eyebrow {
+  color: #7d8991;
+  font-family: Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.recording-indicator {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #5e6870;
+}
+
+.recording-indicator.is-recording {
+  background: #f07873;
+  box-shadow: 0 0 10px rgba(240, 120, 115, 0.8);
+}
+
+.recording-card {
+  margin-top: 15px;
+  padding: 13px;
+  border: 1px solid #293138;
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(23, 29, 34, 0.96), rgba(16, 20, 24, 0.96));
+}
+
+.recording-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.recording-card h1 {
+  max-width: 220px;
+  overflow: hidden;
+  margin: 5px 0 0;
+  color: #e5e8e9;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state-label {
+  padding: 4px 6px;
+  border: 1px solid #343d43;
+  border-radius: 4px;
+  color: #89939a;
+  font-family: Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.5px;
+}
+
+.state-label.is-recording {
+  border-color: rgba(240, 120, 115, 0.35);
+  color: #f08e87;
+  background: rgba(240, 120, 115, 0.07);
+}
+
+.recording-card p {
+  margin: 11px 0 13px;
+  color: #8d989f;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+code {
+  color: #85d9d3;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.record-toggle,
+.dashboard-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 37px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.record-toggle {
+  border: 1px solid rgba(102, 216, 209, 0.44);
+  color: #0b1b1a;
+  background: #73d9d2;
+}
+
+.record-toggle:hover:not(:disabled) {
+  border-color: #9af4e9;
+  background: #91e9e1;
+}
+
+.record-toggle.is-recording {
+  border-color: rgba(240, 120, 115, 0.47);
+  color: #f2a19a;
+  background: rgba(111, 42, 40, 0.24);
+}
+
+.record-toggle.is-recording:hover {
+  background: rgba(111, 42, 40, 0.38);
+}
+
+.record-toggle:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.toggle-icon {
+  font-size: 9px;
+}
+
+.privacy-note {
+  display: flex;
+  gap: 8px;
+  margin: 12px 1px;
+  color: #829098;
+}
+
+.privacy-note > span {
+  flex: 0 0 auto;
+  color: #d7ad61;
+  font-size: 12px;
+}
+
+.privacy-note p {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.dashboard-button {
+  justify-content: space-between;
+  padding: 0 11px;
+  border: 1px solid #303a41;
+  color: #b6c0c5;
+  background: #171c21;
+}
+
+.dashboard-button:hover {
+  border-color: rgba(215, 173, 97, 0.42);
+  color: #f0c875;
+  background: #1b2025;
+}
+
+.dashboard-button > span {
+  font-size: 14px;
+}
+
+.popup-status {
+  min-height: 14px;
+  margin: 8px 1px 0;
+  color: #e89790;
+  font-size: 9px;
+  line-height: 1.4;
+}

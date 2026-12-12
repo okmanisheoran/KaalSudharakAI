@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KaalSudharak Recorder</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="popup-header">
+        <span class="popup-mark" aria-hidden="true">K</span>
+        <div>
+          <strong>KaalSudharak</strong>
+          <span>TRACE RECORDER</span>
+        </div>
+        <span id="recording-indicator" class="recording-indicator"></span>
+      </header>
+
+      <section class="recording-card">
+        <div class="recording-card-heading">
+          <div>
+            <span class="eyebrow">CURRENT TAB</span>
+            <h1 id="tab-title">Checking active tab…</h1>
+          </div>
+          <span id="state-label" class="state-label">OFF</span>
+        </div>
+        <p>
+          Capture redacted JSON <code>POST</code> request/response payloads and latency.
+          Recording stops when you turn it off.
+        </p>
+        <button id="record-toggle" class="record-toggle" type="button" disabled>
+          <span class="toggle-icon">●</span>
+          <span id="toggle-label">Record Current Tab</span>
+        </button>
+      </section>
+
+      <div class="privacy-note">
+        <span aria-hidden="true">✦</span>
+        <p>
+          Opt-in per tab. Auth headers, query strings, and sensitive JSON fields are
+          excluded or redacted. Captures are forwarded only to open KaalSudharak dashboards.
+        </p>
+      </div>
+
+      <button id="open-dashboard" class="dashboard-button" type="button">
+        Open KaalSudharak Dashboard
+        <span aria-hidden="true">↗</span>
+      </button>
+
+      <p id="popup-status" class="popup-status" role="status" aria-live="polite"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
