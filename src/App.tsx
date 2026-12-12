@@ -1,121 +1,146 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { Header } from './components/Header'
+import { InspectorPanel } from './components/InspectorPanel'
+import { TimelinePanel } from './components/TimelinePanel'
+import {
+  clearLiveProviderKey,
+  replayBranchFrom,
+  runAgent,
+  type AgentMode,
+} from './engine/agentSimulator'
+import { useExtensionBridge } from './hooks/useExtensionBridge'
+import { useTraceStore } from './store/useTraceStore'
 import './App.css'
 
+const demoPrompt =
+  'Find a flight from San Francisco to New York on 2027-01-15 with a budget of $1,200.'
+
 function App() {
-  const [count, setCount] = useState(0)
+  const nodes = useTraceStore((state) => state.nodes)
+  const selectedNodeId = useTraceStore((state) => state.selectedNodeId)
+  const selectedNode = nodes.find((node) => node.id === selectedNodeId) ?? null
+  const selectNode = useTraceStore((state) => state.selectNode)
+  const forkFromNode = useTraceStore((state) => state.forkFromNode)
+  const injectChaos = useTraceStore((state) => state.injectChaos)
+  const resetSession = useTraceStore((state) => state.resetSession)
+  const [prompt, setPrompt] = useState(demoPrompt)
+  const [isRunning, setIsRunning] = useState(false)
+  const [isReplaying, setIsReplaying] = useState(false)
+  const [mode, setMode] = useState<AgentMode>('simulated')
+  const extensionConnected = useExtensionBridge()
+  const [notice, setNotice] = useState('')
+
+  const runDemo = async () => {
+    if (isRunning) {
+      return
+    }
+
+    setNotice('')
+    setIsRunning(true)
+    try {
+      await runAgent(prompt)
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'The agent run failed.')
+    } finally {
+      setIsRunning(false)
+    }
+  }
+
+  const clearSession = () => {
+    resetSession()
+    clearLiveProviderKey()
+    setMode('simulated')
+    setNotice('')
+  }
+
+  const forkAndReplay = async (
+    nodeId: string,
+    modifiedInput: Record<string, unknown>,
+    mockOutputOverride?: Record<string, unknown>,
+  ) => {
+    setNotice('')
+    setIsReplaying(true)
+    try {
+      const fork = forkFromNode(nodeId, modifiedInput, mockOutputOverride)
+      await replayBranchFrom(fork.id)
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Branch replay failed.')
+    } finally {
+      setIsReplaying(false)
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app-shell">
+      <Header
+        extensionConnected={extensionConnected}
+        isRunning={isRunning}
+        mode={mode}
+        onClearSession={clearSession}
+        onModeChange={setMode}
+        onRunDemo={runDemo}
+      />
 
-      <div className="ticks"></div>
+      <main className="workspace">
+        <section className="scenario-bar" aria-label="Agent scenario">
+          <div className="scenario-label">
+            <span className="scenario-prompt-icon" aria-hidden="true">
+              {'>'}_
+            </span>
+            <div>
+              <span className="eyebrow">AGENT PROMPT</span>
+              <span className="scenario-hint">Editable demo request</span>
+            </div>
+          </div>
+          <input
+            aria-label="Demo travel request"
+            className="scenario-input"
+            onChange={(event) => setPrompt(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !isRunning) {
+                void runDemo()
+              }
+            }}
+            value={prompt}
+          />
+          <div className={`mode-chip ${mode === 'live' ? 'mode-live' : ''}`}>
+            <span className="mode-dot" />
+            {mode === 'live' ? 'LIVE MODEL' : 'SIMULATED'}
+          </div>
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {notice && (
+          <div className="notice-banner" role="alert">
+            <span>{notice}</span>
+            <button type="button" onClick={() => setNotice('')} aria-label="Dismiss message">
+              ×
+            </button>
+          </div>
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <div className="workspace-grid">
+          <TimelinePanel
+            nodes={nodes}
+            selectedNodeId={selectedNodeId}
+            onSelectNode={selectNode}
+          />
+          <InspectorPanel
+            isReplaying={isReplaying}
+            node={selectedNode}
+            onForkAndReplay={forkAndReplay}
+            onInjectChaos={injectChaos}
+          />
+        </div>
+
+        <footer className="workspace-footer">
+          <span>
+            <span className="footer-pulse" />
+            Trace data lives in this tab only
+          </span>
+          <span>KAALSUDHARAK <b>·</b> AGENT OBSERVABILITY LAB</span>
+        </footer>
+      </main>
+    </div>
   )
 }
 
